@@ -36,6 +36,8 @@ export function createApp(db, options = {}) {
 
   // Default exact origins for local dev + this project's Vercel deployments (never wildcards like *.vercel.app)
   const defaultOrigins = new Set([
+    'https://routepulse-india-live-9412.vercel.app',
+    'https://routepulse-india-live9412.vercel.app',
     'https://web-git-main-ankit-kumars-projects-393b7953.vercel.app',
     'http://localhost:5173',
     'http://127.0.0.1:5173',

@@ -157,6 +157,15 @@ test('CORS_ORIGIN allowlist allows exact origin and rejects unknown browser orig
       'https://web-git-main-ankit-kumars-projects-393b7953.vercel.app'
     );
 
+    const customDomain = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: 'https://routepulse-india-live-9412.vercel.app' },
+    });
+    assert.equal(customDomain.status, 200);
+    assert.equal(
+      customDomain.headers.get('access-control-allow-origin'),
+      'https://routepulse-india-live-9412.vercel.app'
+    );
+
     const denied = await fetch(`${baseUrl}/api/health`, {
       headers: { Origin: 'https://evil-site.example.com' },
     });
