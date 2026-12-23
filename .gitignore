@@ -1,0 +1,14 @@
+node_modules/
+apps/api/node_modules/
+apps/web/node_modules/
+apps/web/dist/
+.env
+.env.local
+data/*.sqlite
+data/*.sqlite-journal
+data/*.sqlite-wal
+data/raw/*
+!data/raw/.gitkeep
+*.log
+.DS_Store
+Thumbs.db

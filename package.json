@@ -1,0 +1,25 @@
+{
+  "name": "routepulse-india",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Honest Indian road-freight rate intelligence web app with strict provenance, conflict preservation, and zero silent mock fallbacks.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "install:all": "npm install --no-audit --no-fund && cd apps/api && npm install --no-audit --no-fund && cd ../web && npm install --no-audit --no-fund",
+    "dev:api": "cd apps/api && npm run dev",
+    "dev:web": "cd apps/web && npm run dev",
+    "build:web": "cd apps/web && npm run build",
+    "build": "npm run build:web",
+    "start": "node apps/api/src/server.js",
+    "ingest": "node ingestion/run-cli.js",
+    "ingest:fixtures": "node ingestion/run-cli.js --fixtures",
+    "test": "node --test ingestion/tests/engine.test.js apps/api/tests/api.test.js",
+    "submission:stats": "node scripts/update-submission-stats.js"
+  },
+  "dependencies": {
+    "sql.js": "^1.12.0"
+  }
+}

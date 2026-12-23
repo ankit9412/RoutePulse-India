@@ -1,0 +1,249 @@
+{
+  "corridors": [
+    {
+      "id": "Mumbai-Delhi",
+      "origin": "Mumbai",
+      "destination": "Delhi",
+      "highway": "NH48",
+      "distance_km": 1410,
+      "lat": 22.9,
+      "lon": 74.6,
+      "origin_lat": 19.076,
+      "origin_lon": 72.8777,
+      "dest_lat": 28.6139,
+      "dest_lon": 77.209
+    },
+    {
+      "id": "Delhi-Bengaluru",
+      "origin": "Delhi",
+      "destination": "Bengaluru",
+      "highway": "NH44",
+      "distance_km": 2170,
+      "lat": 20.6,
+      "lon": 78.9,
+      "origin_lat": 28.6139,
+      "origin_lon": 77.209,
+      "dest_lat": 12.9716,
+      "dest_lon": 77.5946
+    },
+    {
+      "id": "Mumbai-Chennai",
+      "origin": "Mumbai",
+      "destination": "Chennai",
+      "highway": "NH48/NH4",
+      "distance_km": 1340,
+      "lat": 15.8,
+      "lon": 76.2,
+      "origin_lat": 19.076,
+      "origin_lon": 72.8777,
+      "dest_lat": 13.0827,
+      "dest_lon": 80.2707
+    },
+    {
+      "id": "Kolkata-Delhi",
+      "origin": "Kolkata",
+      "destination": "Delhi",
+      "highway": "NH19",
+      "distance_km": 1530,
+      "lat": 25.3,
+      "lon": 83.0,
+      "origin_lat": 22.5726,
+      "origin_lon": 88.3639,
+      "dest_lat": 28.6139,
+      "dest_lon": 77.209
+    },
+    {
+      "id": "Chennai-Bengaluru",
+      "origin": "Chennai",
+      "destination": "Bengaluru",
+      "highway": "NH48",
+      "distance_km": 350,
+      "lat": 12.9,
+      "lon": 78.8,
+      "origin_lat": 13.0827,
+      "origin_lon": 80.2707,
+      "dest_lat": 12.9716,
+      "dest_lon": 77.5946
+    },
+    {
+      "id": "Ahmedabad-Mumbai",
+      "origin": "Ahmedabad",
+      "destination": "Mumbai",
+      "highway": "NH48",
+      "distance_km": 525,
+      "lat": 21.1,
+      "lon": 72.9,
+      "origin_lat": 23.0225,
+      "origin_lon": 72.5714,
+      "dest_lat": 19.076,
+      "dest_lon": 72.8777
+    }
+  ],
+  "sources": [
+    {
+      "id": "bhavdekho_india_prices",
+      "name": "BhavDekho — PPAC Diesel, FBIL FX & Agmarknet Mandi",
+      "category": "fuel_cost_push",
+      "format": "json",
+      "access_method": "public_rest_api",
+      "cadence": "daily",
+      "source_url": "https://bhavdekho.in/api/v1/prices.json",
+      "expected_max_lag_days": 3,
+      "robots_or_access_note": "Free JSON with attribution credit link to bhavdekho.in (caches & respects 1 req/min guidance). Provides official PPAC metro diesel INR/L, FBIL USD/INR, and Agmarknet mandi crop ranges."
+    },
+    {
+      "id": "osrm_corridor_routes",
+      "name": "OSRM Public Driving Distance & Route API",
+      "category": "corridor_routing",
+      "format": "json",
+      "access_method": "public_rest_api",
+      "cadence": "monthly",
+      "source_url": "https://router.project-osrm.org/route/v1/driving/72.5714,23.0225;72.8777,19.0760?overview=false",
+      "expected_max_lag_days": 90,
+      "robots_or_access_note": "Free OSRM demo server (no key; no production SLA). Computes real road driving km & duration for all 6 NH corridors for fuel-only ₹/km cost floors."
+    },
+    {
+      "id": "ogd_india_mandi",
+      "name": "data.gov.in Agmarknet Granular Mandi Prices API",
+      "category": "commodity_price",
+      "format": "json",
+      "access_method": "api_key_required",
+      "cadence": "daily",
+      "source_url": "https://api.data.gov.in/resource/35985678-0d79-46b4-9ed6-6f13308a1d24",
+      "expected_max_lag_days": 5,
+      "robots_or_access_note": "Requires free DATA_GOV_IN_API_KEY in .env (never hardcoded). Returns granular market/district/state variety-wise min, max & modal INR/quintal prices."
+    },
+    {
+      "id": "fred_brent_crude",
+      "name": "FRED Brent Crude Oil Spot (Europe)",
+      "category": "fuel_cost_push",
+      "format": "csv",
+      "access_method": "public_http_csv",
+      "cadence": "daily",
+      "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU",
+      "expected_max_lag_days": 10,
+      "robots_or_access_note": "Public FRED CSV chart export; no API key required. Respects 8s timeout and descriptive User-Agent."
+    },
+    {
+      "id": "frankfurter_usd_inr",
+      "name": "ECB Reference FX Rate (USD/INR via Frankfurter)",
+      "category": "macro_fx",
+      "format": "json",
+      "access_method": "public_rest_api",
+      "cadence": "daily",
+      "source_url": "https://api.frankfurter.app/",
+      "expected_max_lag_days": 7,
+      "robots_or_access_note": "Public ECB-backed FX API, no key required. Used for INR landed-fuel cost context and cross-source FX conflict check."
+    },
+    {
+      "id": "open_er_usd_inr",
+      "name": "Open Exchange Rates (USD/INR Market Mid)",
+      "category": "macro_fx",
+      "format": "json",
+      "access_method": "public_rest_api",
+      "cadence": "daily",
+      "source_url": "https://open.er-api.com/v6/latest/USD",
+      "expected_max_lag_days": 5,
+      "robots_or_access_note": "Free public no-key USD/INR mid-rate API. Intentionally paired with ECB reference rate to detect real inter-source FX spreads."
+    },
+    {
+      "id": "fawaz_usd_inr",
+      "name": "Open Currency API (USD/INR jsDelivr CDN)",
+      "category": "macro_fx",
+      "format": "json",
+      "access_method": "public_rest_api",
+      "cadence": "daily",
+      "source_url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+      "expected_max_lag_days": 5,
+      "robots_or_access_note": "Free public CDN FX API (no key). Independent third USD/INR source for live cross-source conflict detection."
+    },
+    {
+      "id": "google_news_india_freight_rss",
+      "name": "Google News India — Freight, NHAI, FASTag & Diesel RSS",
+      "category": "toll_policy",
+      "format": "rss_xml",
+      "access_method": "public_rss_feed",
+      "cadence": "event",
+      "source_url": "https://news.google.com/rss/search?q=India+road+freight+OR+NHAI+toll+OR+FASTag+diesel&hl=en-IN&gl=IN&ceid=IN:en",
+      "expected_max_lag_days": 14,
+      "robots_or_access_note": "Public Google News RSS XML search feed (no key). Parses headlines, publisher, and URL into event proxy rows (-1/0/+1 cue score; not numeric rates)."
+    },
+    {
+      "id": "pib_india_rss",
+      "name": "Press Information Bureau (Govt. of India) Official RSS",
+      "category": "toll_policy",
+      "format": "rss_xml",
+      "access_method": "public_rss_feed",
+      "cadence": "event",
+      "source_url": "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3",
+      "expected_max_lag_days": 14,
+      "robots_or_access_note": "Official Government of India PIB RSS feed. Surfaces transport, NHAI, highway, logistics, and fuel press releases verbatim with official URLs."
+    },
+    {
+      "id": "openmeteo_corridor_weather",
+      "name": "Open-Meteo Corridor Disruption Weather",
+      "category": "weather_disruption",
+      "format": "json",
+      "access_method": "public_rest_api",
+      "cadence": "daily",
+      "source_url": "https://api.open-meteo.com/v1/forecast",
+      "expected_max_lag_days": 3,
+      "robots_or_access_note": "Free public weather archive/forecast API (no key). Computes precipitation/wind disruption proxy along 6 NH corridor midpoints using documented linear formula."
+    },
+    {
+      "id": "worldbank_india_macro",
+      "name": "World Bank Open Data — India Macro & Logistics",
+      "category": "macro_index",
+      "format": "json",
+      "access_method": "public_rest_api",
+      "cadence": "quarterly",
+      "source_url": "https://api.worldbank.org/v2/country/IND/indicator/FP.CPI.TOTL.ZG?format=json",
+      "expected_max_lag_days": 540,
+      "robots_or_access_note": "Official World Bank v2 API (no key). Annual observations (CPI inflation, GDP growth, Logistics Performance Index) tagged honestly with real publication dates and lag."
+    },
+    {
+      "id": "ogd_india_diesel",
+      "name": "data.gov.in Retail Diesel Price Feed (India)",
+      "category": "fuel_cost_push",
+      "format": "json",
+      "access_method": "api_key_required",
+      "cadence": "daily",
+      "source_url": "https://data.gov.in/",
+      "expected_max_lag_days": 5,
+      "robots_or_access_note": "Requires free DATA_GOV_IN_API_KEY and DATA_GOV_IN_DIESEL_RESOURCE_ID. Marks status=blocked when unconfigured; never fabricates diesel prices."
+    },
+    {
+      "id": "nhai_fastag_policy",
+      "name": "NHAI / MoRTH Toll & FASTag Policy Feed",
+      "category": "toll_policy",
+      "format": "rss_or_html",
+      "access_method": "public_rss_check",
+      "cadence": "event",
+      "source_url": "https://nhai.gov.in/",
+      "expected_max_lag_days": 45,
+      "robots_or_access_note": "Checks public PIB/NHAI RSS headers only; does not bypass anti-bot controls or fabricate toll rate revisions."
+    },
+    {
+      "id": "vahan_cv_sales",
+      "name": "MoRTH VAHAN Commercial Vehicle Registrations",
+      "category": "vehicle_sales",
+      "format": "html_portal",
+      "access_method": "gated_portal",
+      "cadence": "monthly",
+      "source_url": "https://vahan.parivahan.gov.in/vahan4dashboard/",
+      "expected_max_lag_days": 45,
+      "robots_or_access_note": "Interactive JSF dashboard protected by session/CAPTCHA. Automated scraping is NOT performed; status stays blocked with explicit missing-coverage note."
+    },
+    {
+      "id": "gated_indian_ftl_lanes",
+      "name": "Gated Indian FTL Lane Rates (Exchanges / Benchmarks)",
+      "category": "freight_rate",
+      "format": "paywalled_api",
+      "access_method": "gated_commercial",
+      "cadence": "daily",
+      "source_url": "https://www.freighttiger.com/",
+      "expected_max_lag_days": 7,
+      "robots_or_access_note": "Live contracted/spot ₹/trip lane rates across Freight Tiger, BlackBuck, TruckSuvidha, and CRISIL/ICRA trackers require commercial subscriptions or authenticated partner APIs. Tracked honestly as tier=missing."
+    }
+  ]
+}

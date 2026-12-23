@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: routepulse-india-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && (cd apps/api && npm install) && (cd apps/web && npm install && npm run build)
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: ALLOW_OFFLINE_FIXTURES
+        value: "false"
+      # Skip ephemeral local raw snapshot disk writes on Render free tier
+      - key: RAW_SNAPSHOTS_ENABLED
+        value: "false"
+      - key: OVERVIEW_CACHE_TTL_MS
+        value: "60000"
+      - key: SIGNALS_CACHE_TTL_MS
+        value: "30000"
+      # 60s cooldown respects bhavdekho.in 1 req/min rate limit
+      - key: REFRESH_COOLDOWN_MS
+        value: "60000"
+      - key: HTTP_TIMEOUT_MS
+        value: "8000"
+      # REQUIRED for split Render + Vercel deploy: lock to exact Vercel prod URL (no trailing slash)
+      # Add comma-separated http://localhost:5173 only if testing locally against prod API
+      - key: CORS_ORIGIN
+        sync: false
+      # Server-side secrets ONLY (never expose as VITE_* vars on Vercel)
+      - key: DATA_GOV_IN_API_KEY
+        sync: false
+      - key: DATA_GOV_IN_MANDI_RESOURCE_ID
+        value: 35985678-0d79-46b4-9ed6-6f13308a1d24
+      - key: DATA_GOV_IN_DIESEL_RESOURCE_ID
+        sync: false
+      - key: AI_BRIEF_ENABLED
+        value: "false"
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openai/gpt-4o-mini
+      - key: OPENROUTER_BASE_URL
+        value: https://openrouter.ai/api/v1
