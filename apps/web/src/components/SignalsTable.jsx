@@ -152,6 +152,7 @@ export default function SignalsTable({ signals, onSelectRow, includeOutliers, on
         </div>
       ) : null}
 
+      <div className="mobile-scroll-hint" aria-hidden="true">← Swipe table horizontally to inspect all columns →</div>
       <div className="table-scroll">
         <table className="data-table">
           <thead>

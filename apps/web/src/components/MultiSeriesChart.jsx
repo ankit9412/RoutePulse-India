@@ -241,6 +241,26 @@ export default function MultiSeriesChart({ signals, onSelectSignalTab }) {
               const idx = Math.round(ratio * (chartData.dates.length - 1));
               setHoverIdx(Math.max(0, Math.min(chartData.dates.length - 1, idx)));
             }}
+            onTouchStart={(e) => {
+              const touch = e.touches?.[0];
+              if (!touch) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const relX = ((touch.clientX - rect.left) / rect.width) * W;
+              const clamped = Math.max(padL, Math.min(W - padR, relX));
+              const ratio = (clamped - padL) / innerW;
+              const idx = Math.round(ratio * (chartData.dates.length - 1));
+              setHoverIdx(Math.max(0, Math.min(chartData.dates.length - 1, idx)));
+            }}
+            onTouchMove={(e) => {
+              const touch = e.touches?.[0];
+              if (!touch) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const relX = ((touch.clientX - rect.left) / rect.width) * W;
+              const clamped = Math.max(padL, Math.min(W - padR, relX));
+              const ratio = (clamped - padL) / innerW;
+              const idx = Math.round(ratio * (chartData.dates.length - 1));
+              setHoverIdx(Math.max(0, Math.min(chartData.dates.length - 1, idx)));
+            }}
           >
             <defs>
               <pattern id="gapHatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
