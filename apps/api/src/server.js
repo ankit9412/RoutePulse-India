@@ -23,32 +23,49 @@ export function createApp(db, options = {}) {
 
   if (isProd && (!rawOrigins || rawOrigins === '*')) {
     console.warn(
-      '[RoutePulse Security] CORS_ORIGIN is unset or wildcard "*" in production. Set CORS_ORIGIN=https://<your-app>.vercel.app to lock CORS.'
+      '[RoutePulse Security] CORS_ORIGIN is unset or wildcard "*" in production. Using scoped project Vercel allowlist.'
     );
   }
 
-  const allowList = rawOrigins && rawOrigins !== '*'
+  const configuredList = rawOrigins && rawOrigins !== '*'
     ? rawOrigins
         .split(',')
         .map((s) => s.trim().replace(/\/$/, ''))
         .filter(Boolean)
-    : null;
+    : [];
 
-  app.use(
-    cors({
-      origin(origin, callback) {
-        // Allow non-browser requests (health probes, curl, server-to-server)
-        if (!origin) return callback(null, true);
-        const normalized = origin.replace(/\/$/, '');
-        if (!allowList) return callback(null, true);
-        if (allowList.includes(normalized)) return callback(null, true);
-        return callback(new Error(`Origin ${origin} not allowed by CORS_ORIGIN policy`));
-      },
-      methods: ['GET', 'POST', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
-      maxAge: 600,
-    })
-  );
+  // Default exact origins for local dev + this project's Vercel deployments (never wildcards like *.vercel.app)
+  const defaultOrigins = new Set([
+    'https://web-git-main-ankit-kumars-projects-393b7953.vercel.app',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+  ]);
+  const projectVercelPreviewRegex = /^https:\/\/[a-z0-9-]+-ankit-kumars-projects-393b7953\.vercel\.app$/i;
+
+  const isOriginAllowed = (origin) => {
+    if (!origin) return true; // Non-browser requests (health checks, curl, server-to-server)
+    const normalized = origin.replace(/\/$/, '');
+    if (rawOrigins === '*') return true;
+    if (configuredList.includes(normalized)) return true;
+    if (defaultOrigins.has(normalized)) return true;
+    if (projectVercelPreviewRegex.test(normalized)) return true;
+    return false;
+  };
+
+  const corsOptions = {
+    origin(origin, callback) {
+      if (isOriginAllowed(origin)) return callback(null, true);
+      return callback(new Error(`Origin ${origin} not allowed by CORS_ORIGIN policy`));
+    },
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: false,
+    maxAge: 600,
+    optionsSuccessStatus: 204,
+  };
+
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
 
   // Return clean 403 JSON when CORS rejects a disallowed browser origin
   app.use((err, _req, res, next) => {
